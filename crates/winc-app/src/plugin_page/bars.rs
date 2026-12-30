@@ -56,8 +56,10 @@ impl PageBars {
         &mut self,
         app: &mut App,
         container: Option<(&Arc<str>, bool)>,
-        (track, clip): (Rect, Rect),
-        (scroll, max): (f32, f32),
+        track: Rect,
+        clip: Rect,
+        scroll: f32,
+        max: f32,
         contain: bool,
     ) -> Option<(Rect, ThumbLook)> {
         let near = max - scroll <= track.h;
