@@ -51,9 +51,15 @@ fn page_metrics(size: f32) -> Json {
     let code_size = (f64::from(crate::plugin_page::code::code_size(size)) * 100.0).round() / 100.0;
     Json::object([
         ("size", Json::Number(size.into())),
-        ("lineHeight", Json::Number(crate::plugin_page::text_line(size).into())),
+        (
+            "lineHeight",
+            Json::Number(crate::plugin_page::text_line(size).into()),
+        ),
         ("codeSize", Json::Number(code_size)),
-        ("codeLine", Json::Number(crate::plugin_page::code::code_line(size).into())),
+        (
+            "codeLine",
+            Json::Number(crate::plugin_page::code::code_line(size).into()),
+        ),
     ])
 }
 
