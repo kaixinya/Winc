@@ -45,8 +45,21 @@ fn hex(color: Color) -> Json {
     Json::String(format!("#{r:02x}{g:02x}{b:02x}{a:02x}"))
 }
 
+/// 插件页面的字号与行高：页面正文和代码块都按界面字号排版，与编辑区字号无关。
+/// 插件据此估算自己绘制的节点高度（如 ipynb 的输出区域）。
+fn page_metrics(size: f32) -> Json {
+    let code_size = (f64::from(crate::plugin_page::code::code_size(size)) * 100.0).round() / 100.0;
+    Json::object([
+        ("size", Json::Number(size.into())),
+        ("lineHeight", Json::Number(crate::plugin_page::text_line(size).into())),
+        ("codeSize", Json::Number(code_size)),
+        ("codeLine", Json::Number(crate::plugin_page::code::code_line(size).into())),
+    ])
+}
+
 impl App {
     /// 当前的配色，以及编辑器字体的名称、字重、字号和行高。没有设置字体时名称为空值。
+    /// `page` 是插件页面使用的界面字号与行高。
     pub(super) fn code_appearance(&self) -> Json {
         let family = self.config.editor_font.as_deref().map(str::trim);
         let family = family.filter(|name| !name.is_empty());
@@ -65,6 +78,7 @@ impl App {
             ("dark", Json::Bool(self.palette.dark)),
             ("colors", Json::object(colors)),
             ("font", font),
+            ("page", page_metrics(self.fonts.ui)),
         ])
     }
 
@@ -88,5 +102,25 @@ impl App {
                 process.broadcast(Arc::clone(message));
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn page_metrics_follow_the_ui_font_size() {
+        let default = page_metrics(13.0);
+        assert_eq!(default.get("size"), Some(&Json::Number(13.0)));
+        assert_eq!(default.get("lineHeight"), Some(&Json::Number(20.0)));
+        assert_eq!(default.get("codeSize"), Some(&Json::Number(11.05)));
+        assert_eq!(default.get("codeLine"), Some(&Json::Number(16.0)));
+
+        let large = page_metrics(18.0);
+        assert_eq!(large.get("size"), Some(&Json::Number(18.0)));
+        assert_eq!(large.get("lineHeight"), Some(&Json::Number(28.0)));
+        assert_eq!(large.get("codeSize"), Some(&Json::Number(15.3)));
+        assert_eq!(large.get("codeLine"), Some(&Json::Number(22.0)));
     }
 }

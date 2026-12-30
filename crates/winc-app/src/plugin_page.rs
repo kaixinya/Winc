@@ -13,7 +13,7 @@ mod bars;
 mod center;
 mod scroll;
 pub(crate) use bars::{PageBars, PageScroll};
-mod code;
+pub(crate) mod code;
 mod controls;
 mod flow;
 mod grow;
