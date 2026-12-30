@@ -110,7 +110,7 @@ pub(super) fn draw(
     }
     if let Some((thumb, look)) = paint
         .bars
-        .show(app, Some((id, false)), area, clip, scroll, max)
+        .show(app, Some((id, false)), area, clip, scroll, max, false)
     {
         frame.within(clip, |frame| draw_thumb(frame, &p, thumb, look));
     }

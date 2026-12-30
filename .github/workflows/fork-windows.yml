@@ -19,6 +19,10 @@ jobs:
           toolchain: "1.99.1"
           components: rustfmt
       - uses: Swatinem/rust-cache@v2
+      - name: Format check
+        run: cargo fmt --all -- --check
+      - name: Unit tests page metrics and wheel containment
+        run: cargo test -p winc-app --lib -- page_metrics_follow_the_ui_font_size scroll_box --nocapture
       - name: Build winc.exe
         run: cargo build --release -p winc
       - name: Upload winc.exe
@@ -27,7 +31,3 @@ jobs:
           name: winc-windows-x64
           path: target/release/winc.exe
           if-no-files-found: error
-      - name: Format check
-        run: cargo fmt --all -- --check
-      - name: Unit test page metrics
-        run: cargo test -p winc-app --lib page_metrics_follow_the_ui_font_size -- --nocapture

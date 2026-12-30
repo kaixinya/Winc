@@ -334,6 +334,8 @@ pub(crate) enum NodeKind {
         max_height: Option<u32>,
         /// 滚动容器在末尾时随新增内容滚动。
         anchor_end: bool,
+        /// 滚轮在容器内滚动到顶或底后不再传递给外层，指针移出容器后才滚动页面。
+        scroll_contain: bool,
         /// 占满页面或外层容器中兄弟节点之后剩下的高度，内容在容器内滚动。
         grow: bool,
         /// 纵排的容器中子节点横向居中，占满剩余高度的容器中内容不足时纵向也居中。
