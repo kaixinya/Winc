@@ -3,7 +3,7 @@ name: Fork Windows
 on:
   workflow_dispatch:
   push:
-    branches: [fork/page-font-metrics]
+    branches: [fork/page-font-metrics, fork/page-font-metrics-v2]
 
 permissions:
   contents: read
