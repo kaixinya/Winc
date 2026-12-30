@@ -881,7 +881,10 @@ fn an_ordinary_scroll_box_still_chains_the_wheel_to_the_page() {
             0.0, -200.0,
         )));
     }
-    assert_eq!(app.plugin_page(doc).unwrap().view.offset(&key, max, false), max);
+    assert_eq!(
+        app.plugin_page(doc).unwrap().view.offset(&key, max, false),
+        max
+    );
     assert!(app.plugin_page(doc).unwrap().scroll > 0.0);
     delete_for_test(&dir).unwrap();
 }

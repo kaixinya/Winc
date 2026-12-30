@@ -108,9 +108,10 @@ pub(super) fn draw(
             ui_text_small(frame, app, r.x + 8., r, label, p.error, clip);
         });
     }
-    if let Some((thumb, look)) = paint
-        .bars
-        .show(app, Some((id, false)), area, clip, scroll, max, false)
+    if let Some((thumb, look)) =
+        paint
+            .bars
+            .show(app, Some((id, false)), area, clip, scroll, max, false)
     {
         frame.within(clip, |frame| draw_thumb(frame, &p, thumb, look));
     }
