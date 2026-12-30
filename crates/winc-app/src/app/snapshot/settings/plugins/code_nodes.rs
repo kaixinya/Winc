@@ -831,7 +831,7 @@ fn a_contained_scroll_box_keeps_the_wheel_at_its_edges() {
     let (mut app, dir, doc, key, clip, max) =
         output_scroll_page("plugin-page-scroll-contain", &[("scroll", text("contain"))]);
     let at = (clip.x + clip.w * 0.5, clip.y + clip.h * 0.5);
-    let wheel = |app: &mut App, pixels: f32| {
+    let wheel = |app: &mut App, pixels: f64| {
         app.on_wheel(MouseScrollDelta::PixelDelta(PhysicalPosition::new(
             0.0, pixels,
         )));
