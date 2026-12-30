@@ -876,7 +876,7 @@ fn an_ordinary_scroll_box_still_chains_the_wheel_to_the_page() {
 
     let (mut app, dir, doc, key, clip, max) = output_scroll_page("plugin-page-scroll-chain", &[]);
     app.pointer.mouse = (clip.x + clip.w * 0.5, clip.y + clip.h * 0.5);
-    for _ in 0..4 {
+    for _ in 0..8 {
         app.on_wheel(MouseScrollDelta::PixelDelta(PhysicalPosition::new(
             0.0, -200.0,
         )));
