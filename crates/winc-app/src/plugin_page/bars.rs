@@ -15,6 +15,8 @@ pub(crate) struct PageBar {
     pub key: Option<Arc<str>>,
     /// 容器是否在末尾跟随新增内容。
     pub end: bool,
+    /// 容器滚动到顶或底后是否吞掉剩余滚轮，不再传递给外层。
+    pub contain: bool,
     /// 是否为树形列表的横向滚动条。
     pub across: bool,
     /// 完整轨道。
@@ -54,10 +56,9 @@ impl PageBars {
         &mut self,
         app: &mut App,
         container: Option<(&Arc<str>, bool)>,
-        track: Rect,
-        clip: Rect,
-        scroll: f32,
-        max: f32,
+        (track, clip): (Rect, Rect),
+        (scroll, max): (f32, f32),
+        contain: bool,
     ) -> Option<(Rect, ThumbLook)> {
         let near = max - scroll <= track.h;
         match container {
@@ -72,7 +73,14 @@ impl PageBars {
         let thumb = scrollbar_thumb(track, scroll, track.h + max)?;
         let end = container.is_some_and(|(_, end)| end);
         let key = container.map(|(id, _)| id);
-        let look = self.add(app, (key, end, false), (track, clip), thumb, (scroll, max));
+        let look = self.add(
+            app,
+            (key, end, false),
+            (track, clip),
+            thumb,
+            (scroll, max),
+            contain,
+        );
         Some((thumb, look))
     }
 
@@ -86,7 +94,14 @@ impl PageBars {
     ) -> Option<(Rect, ThumbLook)> {
         let thumb = hscrollbar_thumb(track, scroll, track.w + max)?;
         let place = (track, track);
-        let look = self.add(app, (Some(id), false, true), place, thumb, (scroll, max));
+        let look = self.add(
+            app,
+            (Some(id), false, true),
+            place,
+            thumb,
+            (scroll, max),
+            false,
+        );
         Some((thumb, look))
     }
 
@@ -98,6 +113,7 @@ impl PageBars {
         (track, clip): (Rect, Rect),
         thumb: Rect,
         (scroll, max): (f32, f32),
+        contain: bool,
     ) -> ThumbLook {
         static SERIAL: AtomicU64 = AtomicU64::new(0);
         let previous = self.items.get(self.used).filter(|b| b.key.as_ref() == key);
@@ -127,6 +143,7 @@ impl PageBars {
             bar,
             key: key.cloned(),
             end,
+            contain,
             across,
             track,
             clip: track.intersect(clip),

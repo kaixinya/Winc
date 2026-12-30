@@ -1,4 +1,5 @@
-//! 页面的纵向滚动先作用于指针下最内层的容器，剩余位移逐层传递。
+//! 页面的纵向滚动先作用于指针下最内层的容器，剩余位移逐层传递；标记了 `scroll: "contain"`
+//! 的容器滚到顶或底后吞掉剩余位移，不再传递给外层和页面。
 
 use super::super::pages::PageView;
 use super::*;
@@ -47,6 +48,9 @@ impl App {
                 if dy.abs() < 0.0001 {
                     return;
                 }
+            }
+            if bar.contain {
+                return;
             }
         }
         if popover.is_some() {

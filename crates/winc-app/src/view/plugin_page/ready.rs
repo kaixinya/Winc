@@ -299,7 +299,7 @@ pub(super) fn draw_ready(app: &mut App, frame: &mut Frame<'_>, doc: DocumentId, 
         }
         None => 0.0,
     };
-    let thumb = bars.show(app, None, area, area, scroll, layout.max_scroll);
+    let thumb = bars.show(app, None, area, area, scroll, layout.max_scroll, false);
     // 滚动位置取整到物理像素，触控板的小数位移不使文字逐帧模糊。
     let scroll = (scroll * frame.scale()).round() / frame.scale();
     let top = area.y + pad_top - scroll;

@@ -782,3 +782,106 @@ fn edits_of_joined_code_boxes_return_to_their_box() {
     );
     delete_for_test(&dir).unwrap();
 }
+
+/// 渲染一页：上下正文让页面可以滚动，中间一个 `maxHeight: 120` 的输出框里有 20 行内容。
+fn output_scroll_page(
+    name: &str,
+    fields: &[(&str, Json)],
+) -> (App, std::path::PathBuf, DocumentId, Arc<str>, Rect, f32) {
+    let (mut app, dir) = page_app(name);
+    let doc = app.editor.active().unwrap().id;
+    let paragraph = |label: &'static str, count: usize| -> Vec<Json> {
+        (0..count)
+            .map(|i| node("text", &[("text", text(&format!("{label} {i}")))]))
+            .collect()
+    };
+    let mut children = paragraph("filler", 30);
+    let lines = Json::Array(paragraph("output", 20));
+    let mut box_fields = vec![
+        ("id", text("out")),
+        ("maxHeight", Json::Number(120.0)),
+        ("children", lines),
+    ];
+    box_fields.extend(fields.iter().map(|(key, value)| (*key, value.clone())));
+    children.push(node("box", &box_fields));
+    children.extend(paragraph("below", 30));
+    render_nodes(&mut app, children);
+    paint(&mut app);
+
+    let (revision, view, ..) = app.page_hit_stamp(doc);
+    let (key, clip, max) = app
+        .preview
+        .pages
+        .bars(doc, revision, view)
+        .find_map(|bar| {
+            let key = bar.key.clone().filter(|_| !bar.across && bar.max > 0.0)?;
+            Some((key, bar.clip, bar.max))
+        })
+        .expect("the output box scrolls");
+    (app, dir, doc, key, clip, max)
+}
+
+/// 标记了 `scroll: "contain"` 的容器滚到顶或底后吞掉剩余滚轮，不再带动外层页面；
+/// 指针移出容器后滚轮照常滚动页面。
+#[test]
+fn a_contained_scroll_box_keeps_the_wheel_at_its_edges() {
+    use winit::dpi::PhysicalPosition;
+    use winit::event::MouseScrollDelta;
+
+    let (mut app, dir, doc, key, clip, max) =
+        output_scroll_page("plugin-page-scroll-contain", &[("scroll", text("contain"))]);
+    let at = (clip.x + clip.w * 0.5, clip.y + clip.h * 0.5);
+    let wheel = |app: &mut App, pixels: f32| {
+        app.on_wheel(MouseScrollDelta::PixelDelta(PhysicalPosition::new(
+            0.0, pixels,
+        )));
+    };
+    let offset = |app: &App| app.plugin_page(doc).unwrap().view.offset(&key, max, false);
+    let page_scroll = |app: &App| app.plugin_page(doc).unwrap().scroll;
+
+    // 指针在框内先滚动框本身，页面不动。
+    app.pointer.mouse = at;
+    wheel(&mut app, -40.0);
+    assert!(offset(&app) > 0.0);
+    assert_eq!(page_scroll(&app), 0.0);
+
+    // 滚到底以后继续滚：框停在底部，页面保持不动。
+    for _ in 0..20 {
+        wheel(&mut app, -200.0);
+    }
+    assert_eq!(offset(&app), max);
+    assert_eq!(page_scroll(&app), 0.0);
+
+    // 回顶后继续向上滚同样不带动页面。
+    app.plugin_page_mut(doc)
+        .unwrap()
+        .view
+        .set_offset(&key, 0.0, max, false);
+    wheel(&mut app, 200.0);
+    assert_eq!(offset(&app), 0.0);
+    assert_eq!(page_scroll(&app), 0.0);
+
+    // 指针移到框外，滚轮滚动页面。
+    app.pointer.mouse = (at.0, clip.y - 20.0);
+    wheel(&mut app, -200.0);
+    assert!(page_scroll(&app) > 0.0);
+    delete_for_test(&dir).unwrap();
+}
+
+/// 没有 `scroll: "contain"` 的容器保持原来的链式滚动：滚到底后剩余位移带动页面。
+#[test]
+fn an_ordinary_scroll_box_still_chains_the_wheel_to_the_page() {
+    use winit::dpi::PhysicalPosition;
+    use winit::event::MouseScrollDelta;
+
+    let (mut app, dir, doc, key, clip, max) = output_scroll_page("plugin-page-scroll-chain", &[]);
+    app.pointer.mouse = (clip.x + clip.w * 0.5, clip.y + clip.h * 0.5);
+    for _ in 0..4 {
+        app.on_wheel(MouseScrollDelta::PixelDelta(PhysicalPosition::new(
+            0.0, -200.0,
+        )));
+    }
+    assert_eq!(app.plugin_page(doc).unwrap().view.offset(&key, max, false), max);
+    assert!(app.plugin_page(doc).unwrap().scroll > 0.0);
+    delete_for_test(&dir).unwrap();
+}

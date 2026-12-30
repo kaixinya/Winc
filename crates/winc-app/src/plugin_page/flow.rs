@@ -839,6 +839,7 @@ impl Flow<'_> {
                 open,
                 max_height,
                 anchor_end,
+                scroll_contain,
                 grow,
                 center,
                 hover_reveal,
@@ -962,6 +963,7 @@ impl Flow<'_> {
                 };
                 let container = RowKind::Container {
                     end: *anchor_end && scrolls,
+                    contain: *scroll_contain && scrolls,
                     grow: grows,
                     middle: (grows && *center).then_some(0.0),
                     key,
@@ -1121,6 +1123,7 @@ impl Flow<'_> {
                                 w: width,
                                 kind: RowKind::Container {
                                     end: false,
+                                    contain: false,
                                     grow: false,
                                     middle: None,
                                     key: None,
