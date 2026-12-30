@@ -795,7 +795,7 @@ fn output_scroll_page(
             .map(|i| node("text", &[("text", text(&format!("{label} {i}")))]))
             .collect()
     };
-    let mut children = paragraph("filler", 30);
+    let mut children = paragraph("filler", 2);
     let lines = Json::Array(paragraph("output", 20));
     let mut box_fields = vec![
         ("id", text("out")),
@@ -804,7 +804,7 @@ fn output_scroll_page(
     ];
     box_fields.extend(fields.iter().map(|(key, value)| (*key, value.clone())));
     children.push(node("box", &box_fields));
-    children.extend(paragraph("below", 30));
+    children.extend(paragraph("below", 60));
     render_nodes(&mut app, children);
     paint(&mut app);
 
@@ -862,7 +862,7 @@ fn a_contained_scroll_box_keeps_the_wheel_at_its_edges() {
     assert_eq!(page_scroll(&app), 0.0);
 
     // 指针移到框外，滚轮滚动页面。
-    app.pointer.mouse = (at.0, clip.y - 20.0);
+    app.pointer.mouse = (at.0, clip.bottom() + 20.0);
     wheel(&mut app, -200.0);
     assert!(page_scroll(&app) > 0.0);
     delete_for_test(&dir).unwrap();
