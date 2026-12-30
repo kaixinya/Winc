@@ -1,0 +1,33 @@
+name: Fork Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [fork/page-font-metrics]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.99.1"
+          components: rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - name: Build winc.exe
+        run: cargo build --release -p winc
+      - name: Upload winc.exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: winc-windows-x64
+          path: target/release/winc.exe
+          if-no-files-found: error
+      - name: Format check
+        run: cargo fmt --all -- --check
+      - name: Unit test page metrics
+        run: cargo test -p winc-app --lib page_metrics_follow_the_ui_font_size -- --nocapture
