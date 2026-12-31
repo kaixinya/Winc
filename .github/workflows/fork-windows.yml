@@ -1,0 +1,28 @@
+name: Fork Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [test/dev-latest]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.99.1"
+      - uses: Swatinem/rust-cache@v2
+      - name: Build winc.exe
+        run: cargo build --release -p winc
+      - name: Upload winc.exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: winc-windows-x64
+          path: target/release/winc.exe
+          if-no-files-found: error
